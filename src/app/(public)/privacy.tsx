@@ -8,7 +8,8 @@ import {
   UserCheck,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button, Host } from '@expo/ui';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -104,12 +105,18 @@ export default function PrivacyScreen() {
           </View>
         ))}
 
-        <Pressable
-          onPress={openMail}
-          style={({ pressed }) => [
+        <Host style={styles.contactHost}>
+          <Button
+            variant="filled"
+            label="Contact via Email"
+            onPress={openMail}
+            style={styles.contactButton}
+          />
+        </Host>
+        <View
+          style={[
             styles.contactCard,
             { backgroundColor: Colors.backgroundElement },
-            pressed && styles.pressed,
           ]}>
           <Mail size={20} color={BrandColor} />
           <View style={styles.contactText}>
@@ -118,7 +125,7 @@ export default function PrivacyScreen() {
               info@capitaluniversity.edu.so
             </Text>
           </View>
-        </Pressable>
+        </View>
 
         <Text style={[styles.footer, { color: Colors.textSecondary }]}>
           By using this application, you agree to this privacy policy. Last updated: August 2026.
@@ -208,6 +215,14 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Spacing.two,
     marginTop: Spacing.one,
+  },
+  contactHost: {
+    marginTop: Spacing.one,
+  },
+  contactButton: {
+    width: '100%',
+    backgroundColor: BrandColor,
+    borderRadius: Spacing.two,
   },
   pressed: {
     opacity: 0.7,

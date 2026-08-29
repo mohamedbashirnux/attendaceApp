@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Image,
   Linking,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +10,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import { Button, Host } from '@expo/ui';
 import {
   Award,
   BookOpen,
@@ -177,11 +177,14 @@ export default function HomeScreen() {
               <Text style={[styles.facultyDescription, { color: Colors.textSecondary }]}>
                 {description}
               </Text>
-              <Pressable
-                onPress={() => applyNow(title)}
-                style={({ pressed }) => [styles.applyButton, pressed && styles.pressed]}>
-                <Text style={styles.applyText}>Apply Now</Text>
-              </Pressable>
+              <Host style={styles.applyHost}>
+                <Button
+                  variant="filled"
+                  label="Apply Now"
+                  onPress={() => applyNow(title)}
+                  style={styles.applyButton}
+                />
+              </Host>
             </View>
           ))}
         </View>
@@ -291,10 +294,11 @@ const styles = StyleSheet.create({
   applyButton: {
     alignSelf: 'flex-start',
     backgroundColor: BrandColor,
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
     borderRadius: 999,
     marginTop: Spacing.half,
+  },
+  applyHost: {
+    alignSelf: 'flex-start',
   },
   applyText: {
     color: '#ffffff',

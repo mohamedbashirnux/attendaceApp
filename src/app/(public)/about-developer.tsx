@@ -9,7 +9,8 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FieldGroup, List, ListItem } from '@expo/ui';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -92,21 +93,18 @@ export default function AboutDeveloperScreen() {
           </View>
         </View>
 
-        <View style={styles.contactRow}>
-          {CONTACTS.map(({ label, url, Icon }) => (
-            <Pressable
-              key={label}
-              onPress={() => openLink(url)}
-              style={({ pressed }) => [
-                styles.contactButton,
-                { backgroundColor: Colors.backgroundElement },
-                pressed && styles.pressed,
-              ]}>
-              <Icon size={20} color={BrandColor} />
-              <Text style={[styles.contactLabel, { color: Colors.text }]}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <FieldGroup>
+          <List>
+            {CONTACTS.map(({ label, url, Icon }) => (
+              <ListItem
+                key={label}
+                onPress={() => openLink(url)}
+                leading={<Icon size={20} color={BrandColor} />}>
+                {label}
+              </ListItem>
+            ))}
+          </List>
+        </FieldGroup>
 
         {SECTIONS.map(({ Icon, title, paragraphs }) => (
           <View key={title} style={styles.section}>

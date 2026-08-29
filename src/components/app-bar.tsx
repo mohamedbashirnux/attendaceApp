@@ -1,10 +1,10 @@
-import { ArrowLeft, Menu } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Host, Row, Text } from '@expo/ui';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { BrandColor, Colors, Spacing } from '@/constants/theme';
 
 type AppBarProps = {
   title: string;
@@ -12,6 +12,9 @@ type AppBarProps = {
   onIconPress?: () => void;
   showBack?: boolean;
   onBackPress?: () => void;
+  /** Optional right-side action icon (e.g. logout). */
+  rightIcon?: LucideIcon;
+  onRightPress?: () => void;
 };
 
 export default function AppBar({
@@ -20,6 +23,8 @@ export default function AppBar({
   onIconPress,
   showBack,
   onBackPress,
+  rightIcon: RightIcon,
+  onRightPress,
 }: AppBarProps) {
   const navigation = useNavigation();
   const router = useRouter();
@@ -36,53 +41,112 @@ export default function AppBar({
     }
   };
 
-  const LeftIcon = showBack ? ArrowLeft : Menu;
-  const onLeftPress = showBack ? goBack : openDrawer;
-
   return (
-    <SafeAreaView edges={['top']} style={{ backgroundColor: Colors.background }}>
-      <View style={[styles.container, { borderBottomColor: Colors.backgroundElement }]}>
-        <Pressable onPress={onLeftPress} hitSlop={8} style={styles.menuButton}>
-          {({ pressed }) => (
-            <LeftIcon
-              size={24}
-              color={pressed ? Colors.textSecondary : Colors.text}
-            />
+    <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: Colors.background }]}>
+      <View style={[styles.bar, { borderBottomColor: Colors.backgroundElement }]}>
+        {/* Leading area: back arrow, drawer menu, or custom icon */}
+        <View style={styles.leading}>
+          {showBack ? (
+            <Pressable
+              onPress={goBack}
+              hitSlop={10}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+              <Host matchContents>
+                <Text
+                  textStyle={{
+                    fontSize: 22,
+                    color: BrandColor,
+                  }}>
+                  ‹
+                </Text>
+              </Host>
+            </Pressable>
+          ) : Icon ? (
+            <Pressable
+              onPress={onIconPress}
+              hitSlop={10}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+              <Icon size={24} color={BrandColor} />
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={openDrawer}
+              hitSlop={10}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+              <Host matchContents>
+                <Row spacing={4} alignment="center">
+                  <Text textStyle={{ fontSize: 20, color: BrandColor, fontWeight: '700' }}>≡</Text>
+                </Row>
+              </Host>
+            </Pressable>
           )}
-        </Pressable>
+        </View>
 
-        <Text style={[styles.title, { color: Colors.text }]}>{title}</Text>
+        {/* Centered title */}
+        <Host style={styles.titleHost}>
+          <Row alignment="center">
+            <Text
+              numberOfLines={1}
+              textStyle={{
+                fontSize: 17,
+                fontWeight: '700',
+                color: Colors.text,
+              }}>
+              {title}
+            </Text>
+          </Row>
+        </Host>
 
-        {Icon && (
-          <Pressable onPress={onIconPress} hitSlop={8} style={styles.menuButton}>
-            {({ pressed }) => (
-              <Icon size={22} color={pressed ? Colors.textSecondary : Colors.text} />
-            )}
-          </Pressable>
-        )}
+        {/* Trailing action (optional) */}
+        <View style={styles.trailing}>
+          {RightIcon && onRightPress ? (
+            <Pressable
+              onPress={onRightPress}
+              hitSlop={10}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+              <RightIcon size={22} color={BrandColor} />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
+    // The bar itself has its own background, so SafeArea is transparent here
+    backgroundColor: 'transparent',
+  },
+  bar: {
     height: 56,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: Spacing.two,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  menuButton: {
+  leading: {
+    width: 48,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  trailing: {
+    width: 48,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  titleHost: {
+    flex: 1,
+    height: 44,
+  },
+  iconButton: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 999,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginHorizontal: Spacing.one,
-    flex: 1,
+  pressed: {
+    opacity: 0.6,
   },
 });

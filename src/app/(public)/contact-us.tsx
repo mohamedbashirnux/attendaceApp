@@ -1,13 +1,13 @@
 import {
   Building2,
-  ChevronRight,
   GraduationCap,
   Headset,
   Info,
   Mail,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FieldGroup, List, ListItem } from '@expo/ui';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -57,29 +57,19 @@ export default function ContactUsScreen() {
           </Text>
         </View>
 
-        <View style={styles.cards}>
-          {CONTACTS.map(({ label, email, Icon }) => (
-            <Pressable
-              key={email}
-              onPress={() => openMail(email)}
-              style={({ pressed }) => [
-                styles.card,
-                { backgroundColor: Colors.backgroundElement },
-                pressed && styles.cardPressed,
-              ]}>
-              <View style={styles.iconWrap}>
-                <Mail size={20} color={BrandColor} />
-              </View>
-              <View style={styles.cardText}>
-                <Text style={[styles.cardLabel, { color: Colors.textSecondary }]}>{label}</Text>
-                <Text style={[styles.cardEmail, { color: Colors.text }]} numberOfLines={1}>
-                  {email}
-                </Text>
-              </View>
-              <ChevronRight size={18} color={Colors.textSecondary} />
-            </Pressable>
-          ))}
-        </View>
+        <FieldGroup>
+          <List>
+            {CONTACTS.map(({ label, email, Icon }) => (
+              <ListItem
+                key={email}
+                onPress={() => openMail(email)}
+                leading={<Icon size={20} color={BrandColor} />}
+                supportingText={email}>
+                {label}
+              </ListItem>
+            ))}
+          </List>
+        </FieldGroup>
 
         <View style={styles.footerNote}>
           <Mail size={14} color={Colors.textSecondary} />

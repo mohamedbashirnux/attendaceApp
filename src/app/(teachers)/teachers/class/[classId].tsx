@@ -10,6 +10,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { Button, FieldGroup, Host, List, ListItem } from "@expo/ui";
 
 import AppBar from "@/components/app-bar";
 import { BrandColor, Colors, Spacing } from "@/constants/theme";
@@ -112,21 +113,21 @@ export default function TeacherClassScreen() {
             >
               {errorMsg || "Please try again."}
             </Text>
-            <Pressable
-              onPress={load}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <RefreshCw size={18} color="#FFFFFF" />
-              <Text style={styles.primaryButtonText}>Try Again</Text>
-            </Pressable>
+            <Host style={styles.retryHost}>
+              <Button
+                variant="filled"
+                label="Try Again"
+                onPress={load}
+                style={styles.primaryButton}
+              />
+            </Host>
           </View>
         </View>
       </View>
     );
   }
+
+  const classInfo = data.class as Record<string, any>;
 
   return (
     <View style={[styles.container, { backgroundColor: Colors.background }]}>
@@ -144,15 +145,12 @@ export default function TeacherClassScreen() {
           />
         }
       >
-        <View style={styles.tableHeader}>
-          <Text style={[styles.thNo, { color: Colors.textSecondary }]}>
-            No.
+        <View style={styles.headerInfo}>
+          <Text style={[styles.headerLabel, { color: Colors.textSecondary }]}>
+            CLASS
           </Text>
-          <Text style={[styles.th, { color: Colors.textSecondary }]}>
-            ID
-          </Text>
-          <Text style={[styles.thName, { color: Colors.textSecondary }]}>
-            Name
+          <Text style={[styles.headerValue, { color: Colors.text }]}>
+            {String(classInfo.class_name ?? "—")}
           </Text>
         </View>
 
@@ -163,38 +161,20 @@ export default function TeacherClassScreen() {
             No students enrolled yet.
           </Text>
         ) : (
-          data.students.map((rawStudent, index) => {
-            const student = rawStudent as Record<string, unknown>;
-            const isLast = index === data.students.length - 1;
-
-            return (
-              <View
-                key={student.student_id as string}
-                style={[
-                  styles.tableRow,
-                  !isLast && styles.tableRowBorder,
-                ]}
-              >
-                <Text
-                  style={[styles.tdNo, { color: Colors.text }]}
-                  numberOfLines={1}
-                >
-                  {index + 1}
-                </Text>
-                <Text
-                  style={[styles.tdId, { color: Colors.text }]}
-                  numberOfLines={1}
-                >
-                  {String(student.student_id)}
-                </Text>
-                <Text
-                  style={[styles.tdName, { color: Colors.text }]}
-                >
-                  {String(student.full_name)}
-                </Text>
-              </View>
-            );
-          })
+          <FieldGroup>
+            <List>
+              {data.students.map((rawStudent, index) => {
+                const student = rawStudent as Record<string, unknown>;
+                return (
+                  <ListItem
+                    key={student.student_id as string}
+                    onPress={() => {}}>
+                    {`${index + 1}. ${String(student.full_name)}`}
+                  </ListItem>
+                );
+              })}
+            </List>
+          </FieldGroup>
         )}
       </ScrollView>
     </View>
@@ -239,87 +219,28 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
+  retryHost: {
+    width: "100%",
+  },
   primaryButton: {
     width: "100%",
-    minHeight: 50,
-    borderRadius: 15,
     backgroundColor: BrandColor,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 9,
+    borderRadius: 15,
   },
 
-  primaryButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
+  headerInfo: {
+    marginBottom: Spacing.three,
+  },
+  headerLabel: {
+    fontSize: 11,
     fontWeight: "800",
-  },
-
-  tableHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingBottom: 10,
-    borderBottomWidth: 1.5,
-    borderBottomColor: BrandColor,
+    letterSpacing: 1,
+    textTransform: "uppercase",
     marginBottom: 4,
   },
-
-  tableRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    paddingVertical: 14,
-  },
-
-  tableRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(128,128,128,0.13)",
-  },
-
-  th: {
-    flex: 1,
-    fontSize: 11,
+  headerValue: {
+    fontSize: 20,
     fontWeight: "800",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-  },
-
-  thName: {
-    flex: 1.4,
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-  },
-
-  thNo: {
-    width: 40,
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-  },
-
-  tdId: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: "700",
-    paddingTop: 2,
-  },
-
-  tdName: {
-    flex: 1.4,
-    fontSize: 14,
-    fontWeight: "700",
-    lineHeight: 20,
-    paddingRight: 4,
-  },
-
-  tdNo: {
-    width: 40,
-    fontSize: 13,
-    fontWeight: "700",
-    paddingTop: 2,
   },
 
   emptyText: {
@@ -327,10 +248,5 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     paddingVertical: 20,
     textAlign: "center",
-  },
-
-  pressed: {
-    opacity: 0.72,
-    transform: [{ scale: 0.985 }],
   },
 });

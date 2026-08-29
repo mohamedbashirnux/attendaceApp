@@ -8,16 +8,24 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePathname, useRouter } from 'expo-router';
+import { Column, Host, List, ListItem, Text as UIText } from '@expo/ui';
 
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
 
 type MenuItem = {
   label: string;
   Icon: LucideIcon;
-  href: '/' | '/lectures-portal' | '/student-portal' | '/rector-message' | '/contact-us' | '/privacy' | '/about-developer';
+  href:
+    | '/'
+    | '/lectures-portal'
+    | '/student-portal'
+    | '/rector-message'
+    | '/contact-us'
+    | '/privacy'
+    | '/about-developer';
 };
 
 const MENU: MenuItem[] = [
@@ -57,31 +65,19 @@ export default function AppDrawer({ navigation }: AppDrawerProps) {
 
       <View style={[styles.divider, { backgroundColor: Colors.backgroundElement }]} />
 
-      <View style={styles.menu}>
-        {MENU.map(({ label, Icon, href }) => {
-          const active = pathname === href;
-          return (
-            <Pressable
-              key={href}
-              onPress={() => handlePress(href)}
-              style={({ pressed }) => [
-                styles.menuItem,
-                active && styles.menuItemActive,
-                pressed && !active && styles.pressed,
-              ]}>
-              <Icon size={20} color={active ? BrandColor : Colors.textSecondary} />
-              <Text
-                style={[
-                  styles.menuLabel,
-                  { color: active ? BrandColor : Colors.text },
-                  active && styles.menuLabelActive,
-                ]}>
+      <Host style={styles.menuHost}>
+        <Column spacing={4}>
+          <List>
+            {MENU.map(({ label, Icon, href }) => (
+              <ListItem
+                key={href}
+                onPress={() => handlePress(href)}>
                 {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+              </ListItem>
+            ))}
+          </List>
+        </Column>
+      </Host>
 
       <Text style={[styles.footer, { color: Colors.textSecondary }]}>
         © Capital University
@@ -118,31 +114,10 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginHorizontal: Spacing.three,
   },
-  menu: {
+  menuHost: {
     flex: 1,
-    gap: Spacing.half,
     paddingHorizontal: Spacing.two,
     paddingTop: Spacing.two,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.two,
-  },
-  menuItemActive: {
-    backgroundColor: 'rgba(95, 97, 230, 0.12)',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  menuLabel: {
-    fontSize: 15,
-  },
-  menuLabelActive: {
-    fontWeight: '600',
   },
   footer: {
     textAlign: 'center',
