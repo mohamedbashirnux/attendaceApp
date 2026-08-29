@@ -2,13 +2,14 @@ import {
   Database,
   Eye,
   Lock,
-  Mail,
   Share2,
   ShieldCheck,
   UserCheck,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Host } from '@expo/ui';
+import { Button } from '@expo/ui/jetpack-compose';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -104,21 +105,14 @@ export default function PrivacyScreen() {
           </View>
         ))}
 
-        <Pressable
-          onPress={openMail}
-          style={({ pressed }) => [
-            styles.contactCard,
-            { backgroundColor: Colors.backgroundElement },
-            pressed && styles.pressed,
-          ]}>
-          <Mail size={20} color={BrandColor} />
-          <View style={styles.contactText}>
-            <Text style={[styles.contactTitle, { color: Colors.text }]}>Privacy Questions?</Text>
-            <Text style={[styles.contactEmail, { color: Colors.textSecondary }]}>
-              info@capitaluniversity.edu.so
-            </Text>
-          </View>
-        </Pressable>
+        <Host colorScheme="light" style={styles.contactButtonHost}>
+          <Button
+            onClick={openMail}
+            colors={{ containerColor: BrandColor, contentColor: '#ffffff' }}
+            contentPadding={{ start: 16, end: 16, top: 14, bottom: 14 }}>
+            <Text style={styles.contactButtonText}>Privacy Questions?</Text>
+          </Button>
+        </Host>
 
         <Text style={[styles.footer, { color: Colors.textSecondary }]}>
           By using this application, you agree to this privacy policy. Last updated: August 2026.
@@ -201,26 +195,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
   },
-  contactCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Spacing.two,
+  contactButtonHost: {
     marginTop: Spacing.one,
   },
-  pressed: {
-    opacity: 0.7,
-  },
-  contactText: {
-    flex: 1,
-  },
-  contactTitle: {
+  contactButtonText: {
     fontSize: 14,
     fontWeight: '700',
-  },
-  contactEmail: {
-    fontSize: 13,
   },
   footer: {
     textAlign: 'center',

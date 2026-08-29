@@ -16,13 +16,14 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { Host } from "@expo/ui";
+import { Button } from "@expo/ui/jetpack-compose";
 
 import AppBar from "@/components/app-bar";
 import { BrandColor, Colors, Spacing } from "@/constants/theme";
@@ -314,34 +315,24 @@ export default function StudentDashboardScreen() {
               {errorMsg || "Please check your connection and try again."}
             </Text>
 
-            <Pressable
-              onPress={handleRetry}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <RefreshCw size={18} color="#FFFFFF" />
+            <Host colorScheme="light" style={styles.errorHost}>
+              <Button
+                onClick={handleRetry}
+                colors={{ containerColor: BrandColor, contentColor: "#FFFFFF" }}
+                contentPadding={{ start: 16, end: 16, top: 14, bottom: 14 }}>
+                <Text style={styles.primaryButtonText}>Try Again</Text>
+              </Button>
 
-              <Text style={styles.primaryButtonText}>Try Again</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={handleLogout}
-              style={({ pressed }) => [
-                styles.secondaryButton,
-                {
-                  borderColor: BrandColor,
-                },
-                pressed && styles.pressed,
-              ]}
-            >
-              <LogOut size={18} color={BrandColor} />
-
-              <Text style={[styles.secondaryButtonText, { color: BrandColor }]}>
-                Logout
-              </Text>
-            </Pressable>
+              <Button
+                onClick={handleLogout}
+                colors={{
+                  containerColor: Colors.background,
+                  contentColor: BrandColor,
+                }}
+                contentPadding={{ start: 16, end: 16, top: 14, bottom: 14 }}>
+                <Text style={styles.secondaryButtonText}>Logout</Text>
+              </Button>
+            </Host>
           </View>
         </View>
       </View>
@@ -481,20 +472,17 @@ export default function StudentDashboardScreen() {
 
         {/* LOGOUT */}
 
-        <Pressable
-          onPress={handleLogout}
-          style={({ pressed }) => [
-            styles.logoutButton,
-            {
-              borderColor: BrandColor,
-            },
-            pressed && styles.pressed,
-          ]}
-        >
-          <LogOut size={18} color={BrandColor} />
-
-          <Text style={[styles.logoutText, { color: BrandColor }]}>Logout</Text>
-        </Pressable>
+        <Host colorScheme="light" style={styles.logoutHost}>
+          <Button
+            onClick={handleLogout}
+            colors={{
+              containerColor: Colors.background,
+              contentColor: BrandColor,
+            }}
+            contentPadding={{ start: 16, end: 16, top: 14, bottom: 14 }}>
+            <Text style={styles.secondaryButtonText}>Logout</Text>
+          </Button>
+        </Host>
       </ScrollView>
     </View>
   );
@@ -810,5 +798,14 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.72,
     transform: [{ scale: 0.985 }],
+  },
+
+  errorHost: {
+    width: "100%",
+    gap: 10,
+  },
+
+  logoutHost: {
+    marginTop: 18,
   },
 });

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Image,
   Linking,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -23,6 +22,8 @@ import {
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react-native';
+import { Host } from '@expo/ui';
+import { Button } from '@expo/ui/jetpack-compose';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -177,11 +178,14 @@ export default function HomeScreen() {
               <Text style={[styles.facultyDescription, { color: Colors.textSecondary }]}>
                 {description}
               </Text>
-              <Pressable
-                onPress={() => applyNow(title)}
-                style={({ pressed }) => [styles.applyButton, pressed && styles.pressed]}>
-                <Text style={styles.applyText}>Apply Now</Text>
-              </Pressable>
+              <Host colorScheme="light" style={styles.applyButtonHost}>
+                <Button
+                  onClick={() => applyNow(title)}
+                  colors={{ containerColor: BrandColor, contentColor: '#ffffff' }}
+                  contentPadding={{ start: 16, end: 16, top: 10, bottom: 10 }}>
+                  <Text style={styles.applyText}>Apply Now</Text>
+                </Button>
+              </Host>
             </View>
           ))}
         </View>
@@ -288,22 +292,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
   },
-  applyButton: {
+  applyButtonHost: {
     alignSelf: 'flex-start',
-    backgroundColor: BrandColor,
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: 999,
     marginTop: Spacing.half,
   },
   applyText: {
     color: '#ffffff',
     fontSize: 13,
     fontWeight: '600',
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.98 }],
   },
   statsGrid: {
     flexDirection: 'row',

@@ -9,7 +9,9 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Host } from '@expo/ui';
+import { Button } from '@expo/ui/jetpack-compose';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -92,21 +94,17 @@ export default function AboutDeveloperScreen() {
           </View>
         </View>
 
-        <View style={styles.contactRow}>
-          {CONTACTS.map(({ label, url, Icon }) => (
-            <Pressable
+        <Host colorScheme="light" style={styles.contactRow}>
+          {CONTACTS.map(({ label, url }) => (
+            <Button
               key={label}
-              onPress={() => openLink(url)}
-              style={({ pressed }) => [
-                styles.contactButton,
-                { backgroundColor: Colors.backgroundElement },
-                pressed && styles.pressed,
-              ]}>
-              <Icon size={20} color={BrandColor} />
-              <Text style={[styles.contactLabel, { color: Colors.text }]}>{label}</Text>
-            </Pressable>
+              onClick={() => openLink(url)}
+              colors={{ containerColor: BrandColor, contentColor: '#ffffff' }}
+              contentPadding={{ start: 12, end: 12, top: 12, bottom: 12 }}>
+              <Text style={styles.contactLabel}>{label}</Text>
+            </Button>
           ))}
-        </View>
+        </Host>
 
         {SECTIONS.map(({ Icon, title, paragraphs }) => (
           <View key={title} style={styles.section}>
@@ -196,13 +194,6 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     marginTop: Spacing.two,
   },
-  contactButton: {
-    flex: 1,
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two,
-  },
   contactLabel: {
     fontSize: 12,
     fontWeight: '600',
@@ -245,8 +236,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 12,
     marginTop: Spacing.two,
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });
