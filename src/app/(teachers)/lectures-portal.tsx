@@ -1,13 +1,16 @@
+import { IdCard, Lock } from 'lucide-react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
-  Button,
-  Column,
-  FieldGroup,
-  Host,
-  TextInput,
-} from '@expo/ui';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -51,12 +54,7 @@ export default function TeacherPortalScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: Colors.background }]}>
-      <AppBar
-        title="Teacher Portal"
-        showBack
-        onBackPress={() => router.replace('/' as Parameters<typeof router.replace>[0])}
-      />
-
+      <AppBar title="Teacher Portal" showBack onBackPress={() => router.replace('/' as Parameters<typeof router.replace>[0])} />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.hero}>
           <Image
@@ -70,53 +68,60 @@ export default function TeacherPortalScreen() {
           </Text>
         </View>
 
-        <Host colorScheme="light" style={styles.formHost}>
-          <Column spacing={12}>
-            <FieldGroup>
-              <Column spacing={12}>
-                <Column spacing={4}>
-                  <Text style={[styles.label, { color: Colors.textSecondary }]}>
-                    Username
-                  </Text>
-                  <TextInput
-                    placeholder="Enter your username"
-                    defaultValue={username}
-                    onChangeText={setUsername}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                </Column>
-                <Column spacing={4}>
-                  <Text style={[styles.label, { color: Colors.textSecondary }]}>
-                    Password
-                  </Text>
-                  <TextInput
-                    placeholder="Enter your password"
-                    defaultValue={password}
-                    onChangeText={setPassword}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    secureTextEntry
-                  />
-                </Column>
-              </Column>
-            </FieldGroup>
-
-            {error ? (
-              <View style={styles.errorBox}>
-                <Text style={styles.errorText}>{error}</Text>
-              </View>
-            ) : null}
-
-            <Button
-              variant="filled"
-              label={loading ? 'Signing in…' : 'Sign In'}
-              disabled={loading}
-              onPress={handleLogin}
-              style={styles.submitButton}
+        <View style={[styles.form, { backgroundColor: Colors.backgroundElement }]}>
+          <View
+            style={[
+              styles.inputWrap,
+              { backgroundColor: Colors.background, borderColor: Colors.backgroundElement },
+            ]}>
+            <IdCard size={18} color={BrandColor} />
+            <TextInput
+              style={[styles.input, { color: Colors.text }]}
+              placeholder="Username"
+              placeholderTextColor={Colors.textSecondary}
+              autoCapitalize="none"
+              value={username}
+              onChangeText={setUsername}
             />
-          </Column>
-        </Host>
+          </View>
+
+          <View
+            style={[
+              styles.inputWrap,
+              { backgroundColor: Colors.background, borderColor: Colors.backgroundElement },
+            ]}>
+            <Lock size={18} color={BrandColor} />
+            <TextInput
+              style={[styles.input, { color: Colors.text }]}
+              placeholder="Password"
+              placeholderTextColor={Colors.textSecondary}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+          </View>
+
+          {error ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
+
+          <Pressable
+            onPress={handleLogin}
+            disabled={loading}
+            style={({ pressed }) => [
+              styles.loginButton,
+              pressed && styles.pressed,
+              loading && styles.disabled,
+            ]}>
+            {loading ? (
+              <ActivityIndicator color="#ffffff" />
+            ) : (
+              <Text style={styles.loginButtonText}>Login</Text>
+            )}
+          </Pressable>
+        </View>
       </ScrollView>
     </View>
   );
@@ -149,29 +154,57 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  formHost: {
+  form: {
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
     marginTop: Spacing.three,
+    gap: Spacing.one,
   },
-  label: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    borderWidth: 1,
+    borderRadius: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    paddingVertical: Spacing.one,
   },
   errorBox: {
     backgroundColor: 'rgba(220, 38, 38, 0.12)',
     borderRadius: Spacing.two,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
+    marginTop: Spacing.two,
   },
   errorText: {
     color: '#DC2626',
     fontSize: 13,
-    fontWeight: '600',
   },
-  submitButton: {
+  loginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.one,
     backgroundColor: BrandColor,
+    paddingVertical: Spacing.two,
     borderRadius: Spacing.two,
-    marginTop: Spacing.two,
+    marginTop: Spacing.three,
+  },
+  loginButtonText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+  pressed: {
+    opacity: 0.7,
+    transform: [{ scale: 0.98 }],
   },
 });

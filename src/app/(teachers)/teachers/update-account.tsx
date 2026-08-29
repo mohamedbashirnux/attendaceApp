@@ -2,14 +2,15 @@ import { Eye, EyeOff, KeyRound, Lock, User } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
-import { Button, Column, FieldGroup, Host, TextInput } from '@expo/ui';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -179,151 +180,167 @@ export default function UpdateAccountScreen() {
           </Text>
         </View>
 
-        <Host colorScheme="light" style={styles.formHost}>
-          <Column spacing={12}>
-            <FieldGroup>
-              <Column spacing={12}>
-                <Column spacing={4}>
-                  <Text style={[styles.label, { color: Colors.textSecondary }]}>
-                    Current username
-                  </Text>
-                  <View style={styles.readonlyRow}>
-                    <User size={18} color={Colors.textSecondary} />
-                    <Text style={[styles.readonlyText, { color: Colors.textSecondary }]}>
-                      {currentUsername || 'Loading…'}
-                    </Text>
-                  </View>
-                </Column>
+        <View style={[styles.form, { backgroundColor: Colors.backgroundElement }]}>
+          <View style={styles.field}>
+            <Text style={[styles.fieldLabel, { color: Colors.textSecondary }]}>
+              Current username
+            </Text>
+            <View
+              style={[
+                styles.inputWrap,
+                styles.inputWrapReadonly,
+                { backgroundColor: Colors.background, borderColor: Colors.background },
+              ]}>
+              <User size={18} color={Colors.textSecondary} />
+              <TextInput
+                style={[styles.input, { color: Colors.textSecondary }]}
+                value={currentUsername}
+                editable={false}
+                selectTextOnFocus={false}
+              />
+            </View>
+          </View>
 
-                <Column spacing={4}>
-                  <Text style={[styles.label, { color: Colors.textSecondary }]}>
-                    New username (optional)
-                  </Text>
-                  <View style={styles.inputWithIcon}>
-                    <User size={18} color={BrandColor} />
-                    <TextInput
-                      placeholder="New username"
-                      defaultValue={newUsername}
-                      onChangeText={setNewUsername}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                    />
-                  </View>
-                  <Text style={[styles.hint, { color: Colors.textSecondary }]}>
-                    At least 3 characters. Leave empty to keep your current username.
-                  </Text>
-                </Column>
+          <View style={styles.field}>
+            <Text style={[styles.fieldLabel, { color: Colors.textSecondary }]}>
+              New username (optional)
+            </Text>
+            <View
+              style={[
+                styles.inputWrap,
+                { backgroundColor: Colors.background, borderColor: Colors.background },
+              ]}>
+              <User size={18} color={BrandColor} />
+              <TextInput
+                style={[styles.input, { color: Colors.text }]}
+                placeholder="New username"
+                placeholderTextColor={Colors.textSecondary}
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={newUsername}
+                onChangeText={setNewUsername}
+              />
+            </View>
+            <Text style={[styles.hint, { color: Colors.textSecondary }]}>
+              At least 3 characters. Leave empty to keep your current username.
+            </Text>
+          </View>
 
-                <Column spacing={4}>
-                  <Text style={[styles.label, { color: Colors.textSecondary }]}>
-                    Current password
-                  </Text>
-                  <View style={styles.inputWithIcon}>
-                    <Lock size={18} color={BrandColor} />
-                    <TextInput
-                      placeholder="•••••"
-                      defaultValue={currentPassword}
-                      onChangeText={setCurrentPassword}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      secureTextEntry={!showCurrent}
-                      autoComplete="current-password"
-                    />
-                    <Pressable
-                      onPress={() => setShowCurrent((s) => !s)}
-                      hitSlop={8}
-                      style={styles.eyeButton}>
-                      {showCurrent ? (
-                        <EyeOff size={18} color={Colors.textSecondary} />
-                      ) : (
-                        <Eye size={18} color={Colors.textSecondary} />
-                      )}
-                    </Pressable>
-                  </View>
-                </Column>
+          <PasswordField
+            label="Current password"
+            value={currentPassword}
+            onChangeText={setCurrentPassword}
+            showValue={showCurrent}
+            onToggleShow={() => setShowCurrent((s) => !s)}
+            colors={Colors}
+            autoComplete="current-password"
+          />
 
-                <Column spacing={4}>
-                  <Text style={[styles.label, { color: Colors.textSecondary }]}>
-                    New password (optional)
-                  </Text>
-                  <View style={styles.inputWithIcon}>
-                    <Lock size={18} color={BrandColor} />
-                    <TextInput
-                      placeholder="•••••"
-                      defaultValue={newPassword}
-                      onChangeText={setNewPassword}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      secureTextEntry={!showNew}
-                      autoComplete="new-password"
-                    />
-                    <Pressable
-                      onPress={() => setShowNew((s) => !s)}
-                      hitSlop={8}
-                      style={styles.eyeButton}>
-                      {showNew ? (
-                        <EyeOff size={18} color={Colors.textSecondary} />
-                      ) : (
-                        <Eye size={18} color={Colors.textSecondary} />
-                      )}
-                    </Pressable>
-                  </View>
-                  <Text style={[styles.hint, { color: Colors.textSecondary }]}>
-                    At least 5 characters. Leave empty to keep your current password.
-                  </Text>
-                </Column>
+          <PasswordField
+            label="New password (optional)"
+            value={newPassword}
+            onChangeText={setNewPassword}
+            showValue={showNew}
+            onToggleShow={() => setShowNew((s) => !s)}
+            colors={Colors}
+            autoComplete="new-password"
+            hint="At least 5 characters. Leave empty to keep your current password."
+          />
 
-                {newPassword.trim() ? (
-                  <Column spacing={4}>
-                    <Text style={[styles.label, { color: Colors.textSecondary }]}>
-                      Confirm new password
-                    </Text>
-                    <View style={styles.inputWithIcon}>
-                      <Lock size={18} color={BrandColor} />
-                      <TextInput
-                        placeholder="•••••"
-                        defaultValue={confirmPassword}
-                        onChangeText={setConfirmPassword}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        secureTextEntry={!showConfirm}
-                      />
-                      <Pressable
-                        onPress={() => setShowConfirm((s) => !s)}
-                        hitSlop={8}
-                        style={styles.eyeButton}>
-                        {showConfirm ? (
-                          <EyeOff size={18} color={Colors.textSecondary} />
-                        ) : (
-                          <Eye size={18} color={Colors.textSecondary} />
-                        )}
-                      </Pressable>
-                    </View>
-                  </Column>
-                ) : null}
-              </Column>
-            </FieldGroup>
-
-            {error ? (
-              <View style={styles.errorBox}>
-                <Text style={styles.errorText}>{error}</Text>
-              </View>
-            ) : null}
-
-            <Button
-              variant="filled"
-              label={loading ? 'Saving…' : 'Save Changes'}
-              disabled={loading}
-              onPress={handleSubmit}
-              style={styles.submitButton}
+          {newPassword.trim() ? (
+            <PasswordField
+              label="Confirm new password"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              showValue={showConfirm}
+              onToggleShow={() => setShowConfirm((s) => !s)}
+              colors={Colors}
             />
-          </Column>
-        </Host>
+          ) : null}
+
+          {error ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
+
+          <Pressable
+            onPress={handleSubmit}
+            disabled={loading}
+            style={({ pressed }) => [
+              styles.submitButton,
+              pressed && styles.pressed,
+              loading && styles.disabled,
+            ]}>
+            {loading ? (
+              <ActivityIndicator color="#ffffff" />
+            ) : (
+              <>
+                <Lock size={18} color="#ffffff" />
+                <Text style={styles.submitButtonText}>Save Changes</Text>
+              </>
+            )}
+          </Pressable>
+        </View>
 
         <Text style={[styles.helper, { color: Colors.textSecondary }]}>
           Tip: changing your password will sign you out so you can log back in with the new one. Your username updates right away.
         </Text>
       </ScrollView>
+    </View>
+  );
+}
+
+type PasswordFieldProps = {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  showValue: boolean;
+  onToggleShow: () => void;
+  colors: ThemeColors;
+  autoComplete?: 'current-password' | 'new-password';
+  hint?: string;
+};
+
+function PasswordField({
+  label,
+  value,
+  onChangeText,
+  showValue,
+  onToggleShow,
+  colors,
+  autoComplete,
+  hint,
+}: PasswordFieldProps) {
+  return (
+    <View style={styles.field}>
+      <Text style={[styles.fieldLabel, { color: Colors.textSecondary }]}>{label}</Text>
+      <View
+        style={[
+          styles.inputWrap,
+          { backgroundColor: Colors.background, borderColor: Colors.background },
+        ]}>
+        <Lock size={18} color={BrandColor} />
+        <TextInput
+          style={[styles.input, { color: Colors.text }]}
+          placeholder="•••••"
+          placeholderTextColor={Colors.textSecondary}
+          secureTextEntry={!showValue}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete={autoComplete}
+          value={value}
+          onChangeText={onChangeText}
+        />
+        <Pressable onPress={onToggleShow} hitSlop={8} style={styles.eyeButton}>
+          {showValue ? (
+            <EyeOff size={18} color={Colors.textSecondary} />
+          ) : (
+            <Eye size={18} color={Colors.textSecondary} />
+          )}
+        </Pressable>
+      </View>
+      {hint ? <Text style={[styles.hint, { color: Colors.textSecondary }]}>{hint}</Text> : null}
     </View>
   );
 }
@@ -363,31 +380,39 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
 
-  formHost: {
+  form: {
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
     marginTop: Spacing.three,
+    gap: Spacing.two,
   },
-  label: {
+
+  field: {
+    gap: 6,
+  },
+  fieldLabel: {
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
-  readonlyRow: {
+  inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    opacity: 0.7,
+    borderWidth: 1,
+    borderRadius: Spacing.two,
+    paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
   },
-  readonlyText: {
+  inputWrapReadonly: {
+    opacity: 0.7,
+  },
+  input: {
     flex: 1,
     fontSize: 15,
-    fontWeight: '600',
-  },
-  inputWithIcon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
+    paddingVertical: Spacing.one,
+    letterSpacing: 2,
   },
   eyeButton: {
     width: 32,
@@ -414,9 +439,26 @@ const styles = StyleSheet.create({
   },
 
   submitButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.one,
     backgroundColor: BrandColor,
+    paddingVertical: Spacing.two,
     borderRadius: Spacing.two,
-    marginTop: Spacing.two,
+    marginTop: Spacing.one,
+  },
+  submitButtonText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+  pressed: {
+    opacity: 0.7,
+    transform: [{ scale: 0.98 }],
   },
 
   helper: {

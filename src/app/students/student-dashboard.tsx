@@ -23,7 +23,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { Button, Host } from "@expo/ui";
 
 import AppBar from "@/components/app-bar";
 import { BrandColor, Colors, Spacing } from "@/constants/theme";
@@ -315,20 +314,34 @@ export default function StudentDashboardScreen() {
               {errorMsg || "Please check your connection and try again."}
             </Text>
 
-            <Host colorScheme="light" style={styles.errorButtonsHost}>
-              <Button
-                variant="filled"
-                label="Try Again"
-                onPress={handleRetry}
-                style={styles.primaryButton}
-              />
-              <Button
-                variant="outlined"
-                label="Logout"
-                onPress={handleLogout}
-                style={styles.secondaryButton}
-              />
-            </Host>
+            <Pressable
+              onPress={handleRetry}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <RefreshCw size={18} color="#FFFFFF" />
+
+              <Text style={styles.primaryButtonText}>Try Again</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={handleLogout}
+              style={({ pressed }) => [
+                styles.secondaryButton,
+                {
+                  borderColor: BrandColor,
+                },
+                pressed && styles.pressed,
+              ]}
+            >
+              <LogOut size={18} color={BrandColor} />
+
+              <Text style={[styles.secondaryButtonText, { color: BrandColor }]}>
+                Logout
+              </Text>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -638,10 +651,6 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     fontSize: 15,
     fontWeight: "800",
-  },
-
-  errorButtonsHost: {
-    width: "100%",
   },
 
   /*

@@ -1,14 +1,31 @@
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import {
+  BookOpen,
+  FileBarChart2,
+  House,
+  KeyRound,
+  LogOut,
+  Star,
+  Upload,
+  type LucideIcon,
+} from 'lucide-react-native';
+import {
+  Alert,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Column, Host, List, ListItem } from '@expo/ui';
 
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
 import { clearSession, loadProfile } from '@/lib/teachers/secure-store';
 
 type TeacherMenuItem = {
   label: string;
+  Icon: LucideIcon;
   href:
     | '/teachers/teacher-dashboard'
     | '/teachers/subjects-report'
@@ -18,12 +35,12 @@ type TeacherMenuItem = {
 };
 
 const TEACHER_MENU: TeacherMenuItem[] = [
-  { label: 'Home', href: '/teachers/teacher-dashboard' },
-  { label: 'My Classes', href: '/teachers/teacher-dashboard' },
-  { label: 'Subjects Report', href: '/teachers/subjects-report' },
-  { label: 'Upload Lesson', href: '/teachers/upload-lesson' },
-  { label: 'Update Account', href: '/teachers/update-account' },
-  { label: 'Rate the App', href: '/teachers/rate-app' },
+  { label: 'Home', Icon: House, href: '/teachers/teacher-dashboard' },
+  { label: 'My Classes', Icon: BookOpen, href: '/teachers/teacher-dashboard' },
+  { label: 'Subjects Report', Icon: FileBarChart2, href: '/teachers/subjects-report' },
+  { label: 'Upload Lesson', Icon: Upload, href: '/teachers/upload-lesson' },
+  { label: 'Update Account', Icon: KeyRound, href: '/teachers/update-account' },
+  { label: 'Rate the App', Icon: Star, href: '/teachers/rate-app' },
 ];
 
 type TeacherPortalDrawerProps = {
@@ -100,30 +117,46 @@ export default function TeacherPortalDrawer({ navigation }: TeacherPortalDrawerP
 
       <View style={[styles.divider, { backgroundColor: Colors.backgroundElement }]} />
 
-      <Host colorScheme="light" style={styles.menuHost}>
-        <Column spacing={4}>
-          <List>
-            {TEACHER_MENU.map(({ label, href }) => (
-              <ListItem
-                key={`${href}-${label}`}
-                onPress={() => go(href)}>
+      <View style={styles.menu}>
+        {TEACHER_MENU.map(({ label, Icon: ItemIcon, href }) => {
+          const active = pathname === href;
+          return (
+            <Pressable
+              key={`${href}-${label}`}
+              onPress={() => go(href)}
+              style={({ pressed }) => [
+                styles.menuItem,
+                active && styles.menuItemActive,
+                pressed && !active && styles.pressed,
+              ]}>
+              <ItemIcon
+                size={20}
+                color={active ? BrandColor : Colors.textSecondary}
+              />
+              <Text
+                style={[
+                  styles.menuLabel,
+                  { color: active ? BrandColor : Colors.text },
+                  active && styles.menuLabelActive,
+                ]}>
                 {label}
-              </ListItem>
-            ))}
-          </List>
-        </Column>
-      </Host>
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
       <View
         style={[
           styles.logoutWrap,
           { borderTopColor: Colors.backgroundElement },
         ]}>
-        <Host colorScheme="light">
-          <List>
-            <ListItem onPress={handleLogout}>Logout</ListItem>
-          </List>
-        </Host>
+        <Pressable
+          onPress={handleLogout}
+          style={({ pressed }) => [styles.menuItem, pressed && styles.pressed]}>
+          <LogOut size={20} color={BrandColor} />
+          <Text style={[styles.menuLabel, { color: BrandColor }]}>Logout</Text>
+        </Pressable>
       </View>
 
       <Text style={[styles.footer, { color: Colors.textSecondary }]}>
@@ -177,9 +210,30 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.three,
     marginVertical: Spacing.two,
   },
-  menuHost: {
+  menu: {
     flex: 1,
+    gap: Spacing.half,
     paddingHorizontal: Spacing.two,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    borderRadius: Spacing.two,
+  },
+  menuItemActive: {
+    backgroundColor: 'rgba(95, 97, 230, 0.12)',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  menuLabel: {
+    fontSize: 15,
+  },
+  menuLabelActive: {
+    fontWeight: '600',
   },
   logoutWrap: {
     borderTopWidth: StyleSheet.hairlineWidth,

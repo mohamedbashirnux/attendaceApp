@@ -1,7 +1,11 @@
 import { useRouter } from "expo-router";
 import {
   BookOpen,
+  Building2,
+  CircleCheck,
   Clock,
+  GraduationCap,
+  Layers,
   LogOut,
   RefreshCw,
 } from "lucide-react-native";
@@ -16,7 +20,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { Button, FieldGroup, Host, List, ListItem } from "@expo/ui";
 
 import AppBar from "@/components/app-bar";
 import { BrandColor, Colors, Spacing } from "@/constants/theme";
@@ -302,20 +305,34 @@ export default function TeacherDashboardScreen() {
               {errorMsg || "Please check your connection and try again."}
             </Text>
 
-            <Host colorScheme="light" style={styles.errorButtonsHost}>
-              <Button
-                variant="filled"
-                label="Try Again"
-                onPress={handleRetry}
-                style={styles.primaryButton}
-              />
-              <Button
-                variant="outlined"
-                label="Logout"
-                onPress={handleLogout}
-                style={styles.secondaryButton}
-              />
-            </Host>
+            <Pressable
+              onPress={handleRetry}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <RefreshCw size={18} color="#FFFFFF" />
+
+              <Text style={styles.primaryButtonText}>Try Again</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={handleLogout}
+              style={({ pressed }) => [
+                styles.secondaryButton,
+                {
+                  borderColor: BrandColor,
+                },
+                pressed && styles.pressed,
+              ]}
+            >
+              <LogOut size={18} color={BrandColor} />
+
+              <Text style={[styles.secondaryButtonText, { color: BrandColor }]}>
+                Logout
+              </Text>
+            </Pressable>
           </View>
         </View>
       </View>
@@ -371,34 +388,112 @@ export default function TeacherDashboardScreen() {
             </Text>
           </View>
         ) : (
-          <FieldGroup>
-            <List>
-              {teacher.classes.map((item, index) => {
-                const meta = classMeta[String(item.class_id)];
-                const time = `${formatTime(item.start_time)} - ${formatTime(item.end_time)}`;
-                const detailParts = [
-                  meta?.faculty_name || teacher.faculty,
-                  meta?.department_name || "—",
-                  item.class_name,
-                  time,
-                ].filter(Boolean);
+          teacher.classes.map((item, index) => {
+            const meta = classMeta[String(item.class_id)];
 
-                return (
-                  <ListItem
-                    key={item.subject_class_id ?? index}
-                    onPress={() =>
-                      router.push(
-                        `/teachers/class/${item.class_id}` as Parameters<
-                          typeof router.push
-                        >[0],
-                      )
-                    }>
+            return (
+              <Pressable
+                key={item.subject_class_id ?? index}
+                onPress={() =>
+                  router.push(
+                    `/teachers/class/${item.class_id}` as Parameters<
+                      typeof router.push
+                    >[0],
+                  )
+                }
+                style={({ pressed }) => [
+                  styles.classCard,
+                  { backgroundColor: Colors.backgroundElement },
+                  pressed && styles.cardPressed,
+                ]}
+              >
+                <View style={styles.classTop}>
+                  <BookOpen size={18} color={BrandColor} />
+
+                  <Text
+                    style={[styles.classSubject, { color: Colors.text }]}
+                    numberOfLines={1}
+                  >
                     {item.subject_name}
-                  </ListItem>
-                );
-              })}
-            </List>
-          </FieldGroup>
+                  </Text>
+                </View>
+
+                <View style={styles.classDetailRow}>
+                  <Building2 size={14} color={Colors.textSecondary} />
+                  <Text
+                    style={[
+                      styles.classDetailText,
+                      { color: Colors.textSecondary },
+                    ]}
+                  >
+                    {meta?.faculty_name || teacher.faculty}
+                  </Text>
+                </View>
+
+                <View style={styles.classDetailRow}>
+                  <Layers size={14} color={Colors.textSecondary} />
+                  <Text
+                    style={[
+                      styles.classDetailText,
+                      { color: Colors.textSecondary },
+                    ]}
+                  >
+                    {meta?.department_name || "—"}
+                  </Text>
+                </View>
+
+                <View style={styles.classDetailRow}>
+                  <GraduationCap size={14} color={Colors.textSecondary} />
+                  <Text
+                    style={[
+                      styles.classDetailText,
+                      { color: Colors.textSecondary },
+                    ]}
+                  >
+                    {item.class_name}
+                  </Text>
+
+                  <Clock size={14} color={Colors.textSecondary} />
+
+                  <Text
+                    style={[
+                      styles.classDetailText,
+                      { color: Colors.textSecondary },
+                    ]}
+                  >
+                    {`${formatTime(item.start_time)} - ${formatTime(
+                      item.end_time,
+                    )}`}
+                  </Text>
+                </View>
+
+                <View style={styles.classBottom}>
+                  {item.status ? (
+                    <View
+                      style={[
+                        styles.classStatus,
+                        { backgroundColor: "rgba(95,97,230,0.12)" },
+                      ]}
+                    >
+                      <CircleCheck size={12} color={BrandColor} />
+
+                      <Text
+                        style={[styles.classStatusText, { color: BrandColor }]}
+                      >
+                        {item.status}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  <Text
+                    style={[styles.classViewText, { color: BrandColor }]}
+                  >
+                    View students →
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })
         )}
 
         <Pressable
@@ -474,18 +569,38 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
-  errorButtonsHost: {
-    width: "100%",
-    gap: 10,
-  },
   primaryButton: {
     width: "100%",
-    backgroundColor: BrandColor,
+    minHeight: 50,
     borderRadius: 15,
+    backgroundColor: BrandColor,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    marginBottom: 10,
   },
+
+  primaryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+
   secondaryButton: {
     width: "100%",
+    minHeight: 50,
     borderRadius: 15,
+    borderWidth: 1.5,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+  },
+
+  secondaryButtonText: {
+    fontSize: 15,
+    fontWeight: "800",
   },
 
   classesCard: {
@@ -496,6 +611,68 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 13,
     fontWeight: "600",
+  },
+
+  classCard: {
+    borderRadius: 22,
+    padding: 16,
+    marginBottom: 14,
+  },
+
+  cardPressed: {
+    opacity: 0.7,
+  },
+
+  classTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 10,
+  },
+
+  classSubject: {
+    flex: 1,
+    fontSize: 17,
+    fontWeight: "900",
+  },
+
+  classDetailRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 4,
+  },
+
+  classDetailText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  classBottom: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 12,
+  },
+
+  classStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+
+  classStatusText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+
+  classViewText: {
+    fontSize: 12,
+    fontWeight: "800",
   },
 
   logoutButton: {
