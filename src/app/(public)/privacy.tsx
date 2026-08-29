@@ -105,7 +105,7 @@ export default function PrivacyScreen() {
           </View>
         ))}
 
-        <Host style={styles.contactHost}>
+        <Host colorScheme="light" style={styles.contactHost}>
           <Button
             variant="filled"
             label="Contact via Email"

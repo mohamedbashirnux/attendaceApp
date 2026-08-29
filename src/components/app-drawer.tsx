@@ -65,7 +65,7 @@ export default function AppDrawer({ navigation }: AppDrawerProps) {
 
       <View style={[styles.divider, { backgroundColor: Colors.backgroundElement }]} />
 
-      <Host style={styles.menuHost}>
+      <Host colorScheme="light" style={styles.menuHost}>
         <Column spacing={4}>
           <List>
             {MENU.map(({ label, Icon, href }) => (

@@ -70,7 +70,7 @@ export default function TeacherPortalScreen() {
           </Text>
         </View>
 
-        <Host style={styles.formHost}>
+        <Host colorScheme="light" style={styles.formHost}>
           <Column spacing={12}>
             <FieldGroup>
               <Column spacing={12}>

@@ -100,7 +100,7 @@ export default function TeacherPortalDrawer({ navigation }: TeacherPortalDrawerP
 
       <View style={[styles.divider, { backgroundColor: Colors.backgroundElement }]} />
 
-      <Host style={styles.menuHost}>
+      <Host colorScheme="light" style={styles.menuHost}>
         <Column spacing={4}>
           <List>
             {TEACHER_MENU.map(({ label, href }) => (
@@ -119,7 +119,7 @@ export default function TeacherPortalDrawer({ navigation }: TeacherPortalDrawerP
           styles.logoutWrap,
           { borderTopColor: Colors.backgroundElement },
         ]}>
-        <Host>
+        <Host colorScheme="light">
           <List>
             <ListItem onPress={handleLogout}>Logout</ListItem>
           </List>

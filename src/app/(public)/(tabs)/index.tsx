@@ -177,7 +177,7 @@ export default function HomeScreen() {
               <Text style={[styles.facultyDescription, { color: Colors.textSecondary }]}>
                 {description}
               </Text>
-              <Host style={styles.applyHost}>
+              <Host colorScheme="light" style={styles.applyHost}>
                 <Button
                   variant="filled"
                   label="Apply Now"

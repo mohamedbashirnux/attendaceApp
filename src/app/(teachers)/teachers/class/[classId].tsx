@@ -113,7 +113,7 @@ export default function TeacherClassScreen() {
             >
               {errorMsg || "Please try again."}
             </Text>
-            <Host style={styles.retryHost}>
+            <Host colorScheme="light" style={styles.retryHost}>
               <Button
                 variant="filled"
                 label="Try Again"

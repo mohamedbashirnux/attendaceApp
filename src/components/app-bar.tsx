@@ -51,7 +51,7 @@ export default function AppBar({
               onPress={goBack}
               hitSlop={10}
               style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
-              <Host matchContents>
+              <Host colorScheme="light" matchContents>
                 <Text
                   textStyle={{
                     fontSize: 22,
@@ -73,7 +73,7 @@ export default function AppBar({
               onPress={openDrawer}
               hitSlop={10}
               style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
-              <Host matchContents>
+              <Host colorScheme="light" matchContents>
                 <Row spacing={4} alignment="center">
                   <Text textStyle={{ fontSize: 20, color: BrandColor, fontWeight: '700' }}>≡</Text>
                 </Row>
@@ -83,7 +83,7 @@ export default function AppBar({
         </View>
 
         {/* Centered title */}
-        <Host style={styles.titleHost}>
+        <Host colorScheme="light" style={styles.titleHost}>
           <Row alignment="center">
             <Text
               numberOfLines={1}

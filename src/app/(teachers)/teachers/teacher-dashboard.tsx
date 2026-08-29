@@ -302,7 +302,7 @@ export default function TeacherDashboardScreen() {
               {errorMsg || "Please check your connection and try again."}
             </Text>
 
-            <Host style={styles.errorButtonsHost}>
+            <Host colorScheme="light" style={styles.errorButtonsHost}>
               <Button
                 variant="filled"
                 label="Try Again"
