@@ -1,16 +1,8 @@
-import { IdCard, Lock } from 'lucide-react-native';
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Host } from '@expo/ui';
+import { Button, OutlinedTextField, TextField, useNativeState } from '@expo/ui/jetpack-compose';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -18,8 +10,8 @@ import { loadToken, saveToken, saveProfile } from '@/lib/teachers/secure-store';
 import { loginTeacher } from '@/lib/teachers/api';
 
 export default function TeacherPortalScreen() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const username = useNativeState('');
+  const password = useNativeState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -35,13 +27,15 @@ export default function TeacherPortalScreen() {
 
   const handleLogin = async () => {
     setError('');
-    if (!username.trim() || !password.trim()) {
+    const u = username.get().trim();
+    const p = password.get();
+    if (!u || !p) {
       setError('Please enter your username and password');
       return;
     }
     setLoading(true);
     try {
-      const result = await loginTeacher(username.trim(), password);
+      const result = await loginTeacher(u, p);
       await saveToken(result.token);
       await saveProfile(result.teacher);
       router.replace('/teachers/teacher-dashboard');
@@ -54,7 +48,12 @@ export default function TeacherPortalScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: Colors.background }]}>
-      <AppBar title="Teacher Portal" showBack onBackPress={() => router.replace('/' as Parameters<typeof router.replace>[0])} />
+      <AppBar
+        title="Teacher Portal"
+        showBack
+        onBackPress={() => router.replace('/' as Parameters<typeof router.replace>[0])}
+      />
+
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.hero}>
           <Image
@@ -68,38 +67,23 @@ export default function TeacherPortalScreen() {
           </Text>
         </View>
 
-        <View style={[styles.form, { backgroundColor: Colors.backgroundElement }]}>
-          <View
-            style={[
-              styles.inputWrap,
-              { backgroundColor: Colors.background, borderColor: Colors.backgroundElement },
-            ]}>
-            <IdCard size={18} color={BrandColor} />
-            <TextInput
-              style={[styles.input, { color: Colors.text }]}
-              placeholder="Username"
-              placeholderTextColor={Colors.textSecondary}
-              autoCapitalize="none"
-              value={username}
-              onChangeText={setUsername}
-            />
-          </View>
+        <Host colorScheme="light" style={styles.formHost}>
+          <OutlinedTextField
+            value={username}
+            keyboardOptions={{ capitalization: 'none', autoCorrectEnabled: false }}>
+            <TextField.Label>
+              <Text style={styles.label}>Username</Text>
+            </TextField.Label>
+          </OutlinedTextField>
 
-          <View
-            style={[
-              styles.inputWrap,
-              { backgroundColor: Colors.background, borderColor: Colors.backgroundElement },
-            ]}>
-            <Lock size={18} color={BrandColor} />
-            <TextInput
-              style={[styles.input, { color: Colors.text }]}
-              placeholder="Password"
-              placeholderTextColor={Colors.textSecondary}
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-            />
-          </View>
+          <OutlinedTextField
+            value={password}
+            keyboardOptions={{ capitalization: 'none', autoCorrectEnabled: false }}
+            visualTransformation="password">
+            <TextField.Label>
+              <Text style={styles.label}>Password</Text>
+            </TextField.Label>
+          </OutlinedTextField>
 
           {error ? (
             <View style={styles.errorBox}>
@@ -107,21 +91,14 @@ export default function TeacherPortalScreen() {
             </View>
           ) : null}
 
-          <Pressable
-            onPress={handleLogin}
-            disabled={loading}
-            style={({ pressed }) => [
-              styles.loginButton,
-              pressed && styles.pressed,
-              loading && styles.disabled,
-            ]}>
-            {loading ? (
-              <ActivityIndicator color="#ffffff" />
-            ) : (
-              <Text style={styles.loginButtonText}>Login</Text>
-            )}
-          </Pressable>
-        </View>
+          <Button
+            onClick={handleLogin}
+            enabled={!loading}
+            colors={{ containerColor: BrandColor, contentColor: '#ffffff' }}
+            contentPadding={{ start: 16, end: 16, top: 12, bottom: 12 }}>
+            <Text style={styles.buttonText}>{loading ? 'Signing in…' : 'Sign In'}</Text>
+          </Button>
+        </Host>
       </ScrollView>
     </View>
   );
@@ -154,57 +131,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  form: {
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+  formHost: {
     marginTop: Spacing.three,
-    gap: Spacing.one,
+    gap: Spacing.three,
   },
-  inputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    borderWidth: 1,
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    paddingVertical: Spacing.one,
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   errorBox: {
     backgroundColor: 'rgba(220, 38, 38, 0.12)',
     borderRadius: Spacing.two,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
-    marginTop: Spacing.two,
   },
   errorText: {
     color: '#DC2626',
     fontSize: 13,
+    fontWeight: '600',
   },
-  loginButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.one,
-    backgroundColor: BrandColor,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two,
-    marginTop: Spacing.three,
-  },
-  loginButtonText: {
+  buttonText: {
     color: '#ffffff',
     fontSize: 15,
     fontWeight: '700',
-  },
-  disabled: {
-    opacity: 0.6,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.98 }],
   },
 });

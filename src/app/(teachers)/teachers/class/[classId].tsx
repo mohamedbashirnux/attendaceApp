@@ -1,22 +1,20 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { RefreshCw } from "lucide-react-native";
+import { Hash, User } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { Host } from "@expo/ui";
+import { Button, LazyColumn, ListItem } from "@expo/ui/jetpack-compose";
 
 import AppBar from "@/components/app-bar";
 import { BrandColor, Colors, Spacing } from "@/constants/theme";
-import {
-  fetchClassStudents,
-  type ClassDetail,
-} from "@/lib/teachers/api";
+import { fetchClassStudents, type ClassDetail } from "@/lib/teachers/api";
 import { loadToken } from "@/lib/teachers/secure-store";
 
 export default function TeacherClassScreen() {
@@ -112,21 +110,21 @@ export default function TeacherClassScreen() {
             >
               {errorMsg || "Please try again."}
             </Text>
-            <Pressable
-              onPress={load}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <RefreshCw size={18} color="#FFFFFF" />
-              <Text style={styles.primaryButtonText}>Try Again</Text>
-            </Pressable>
+            <Host colorScheme="light" style={styles.errorHost}>
+              <Button
+                onClick={load}
+                colors={{ containerColor: BrandColor, contentColor: "#ffffff" }}
+                contentPadding={{ start: 16, end: 16, top: 14, bottom: 14 }}>
+                <Text style={styles.primaryButtonText}>Try Again</Text>
+              </Button>
+            </Host>
           </View>
         </View>
       </View>
     );
   }
+
+  const students = data.students as Array<Record<string, unknown>>;
 
   return (
     <View style={[styles.container, { backgroundColor: Colors.background }]}>
@@ -148,53 +146,58 @@ export default function TeacherClassScreen() {
           <Text style={[styles.thNo, { color: Colors.textSecondary }]}>
             No.
           </Text>
-          <Text style={[styles.th, { color: Colors.textSecondary }]}>
-            ID
-          </Text>
+          <Text style={[styles.th, { color: Colors.textSecondary }]}>ID</Text>
           <Text style={[styles.thName, { color: Colors.textSecondary }]}>
             Name
           </Text>
         </View>
 
-        {data.students.length === 0 ? (
-          <Text
-            style={[styles.emptyText, { color: Colors.textSecondary }]}
-          >
+        {students.length === 0 ? (
+          <Text style={[styles.emptyText, { color: Colors.textSecondary }]}>
             No students enrolled yet.
           </Text>
         ) : (
-          data.students.map((rawStudent, index) => {
-            const student = rawStudent as Record<string, unknown>;
-            const isLast = index === data.students.length - 1;
-
-            return (
-              <View
-                key={student.student_id as string}
-                style={[
-                  styles.tableRow,
-                  !isLast && styles.tableRowBorder,
-                ]}
-              >
-                <Text
-                  style={[styles.tdNo, { color: Colors.text }]}
-                  numberOfLines={1}
-                >
-                  {index + 1}
-                </Text>
-                <Text
-                  style={[styles.tdId, { color: Colors.text }]}
-                  numberOfLines={1}
-                >
-                  {String(student.student_id)}
-                </Text>
-                <Text
-                  style={[styles.tdName, { color: Colors.text }]}
-                >
-                  {String(student.full_name)}
-                </Text>
-              </View>
-            );
-          })
+          <View style={styles.listWrap}>
+            <Host colorScheme="light" style={styles.hostFlex}>
+              <LazyColumn
+                contentPadding={{ start: 0, end: 0, top: 0, bottom: 0 }}>
+                {students.map((student, index) => (
+                  <ListItem
+                    key={String(student.student_id)}
+                    colors={{ containerColor: Colors.backgroundElement }}>
+                    <ListItem.LeadingContent>
+                      <View style={styles.indexBadge}>
+                        <Hash size={12} color={BrandColor} />
+                        <Text
+                          style={[styles.indexText, { color: BrandColor }]}>
+                          {index + 1}
+                        </Text>
+                      </View>
+                    </ListItem.LeadingContent>
+                    <ListItem.HeadlineContent>
+                      <Text
+                        style={[styles.studentName, { color: Colors.text }]}
+                        numberOfLines={1}>
+                        {String(student.full_name)}
+                      </Text>
+                    </ListItem.HeadlineContent>
+                    <ListItem.SupportingContent>
+                      <Text
+                        style={[
+                          styles.studentId,
+                          { color: Colors.textSecondary },
+                        ]}>
+                        ID: {String(student.student_id)}
+                      </Text>
+                    </ListItem.SupportingContent>
+                    <ListItem.TrailingContent>
+                      <User size={18} color={Colors.textSecondary} />
+                    </ListItem.TrailingContent>
+                  </ListItem>
+                ))}
+              </LazyColumn>
+            </Host>
+          </View>
         )}
       </ScrollView>
     </View>
@@ -239,15 +242,8 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
-  primaryButton: {
+  errorHost: {
     width: "100%",
-    minHeight: 50,
-    borderRadius: 15,
-    backgroundColor: BrandColor,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 9,
   },
 
   primaryButtonText: {
@@ -262,18 +258,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     borderBottomWidth: 1.5,
     borderBottomColor: BrandColor,
-    marginBottom: 4,
-  },
-
-  tableRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    paddingVertical: 14,
-  },
-
-  tableRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(128,128,128,0.13)",
+    marginBottom: 12,
   },
 
   th: {
@@ -300,26 +285,38 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
 
-  tdId: {
-    flex: 1,
-    fontSize: 13,
+  studentName: {
+    fontSize: 15,
     fontWeight: "700",
-    paddingTop: 2,
   },
 
-  tdName: {
-    flex: 1.4,
-    fontSize: 14,
-    fontWeight: "700",
-    lineHeight: 20,
-    paddingRight: 4,
+  studentId: {
+    fontSize: 12,
+    fontWeight: "600",
   },
 
-  tdNo: {
-    width: 40,
-    fontSize: 13,
-    fontWeight: "700",
-    paddingTop: 2,
+  listWrap: {
+    borderRadius: 22,
+    overflow: "hidden",
+  },
+
+  hostFlex: {
+    minHeight: 80,
+  },
+
+  indexBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 999,
+    backgroundColor: "rgba(95,97,230,0.12)",
+  },
+
+  indexText: {
+    fontSize: 11,
+    fontWeight: "800",
   },
 
   emptyText: {
@@ -327,10 +324,5 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     paddingVertical: 20,
     textAlign: "center",
-  },
-
-  pressed: {
-    opacity: 0.72,
-    transform: [{ scale: 0.985 }],
   },
 });

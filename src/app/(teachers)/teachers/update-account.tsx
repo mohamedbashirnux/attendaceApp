@@ -1,16 +1,13 @@
-import { Eye, EyeOff, KeyRound, Lock, User } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Host } from '@expo/ui';
 import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+  Button,
+  OutlinedTextField,
+  TextField,
+  useNativeState,
+} from '@expo/ui/jetpack-compose';
 
 import AppBar from '@/components/app-bar';
 import { BrandColor, Colors, Spacing } from '@/constants/theme';
@@ -22,20 +19,14 @@ import {
   saveProfile,
 } from '@/lib/teachers/secure-store';
 
-type ThemeColors = {
-  text: string;
-  textSecondary: string;
-  background: string;
-};
-
 export default function UpdateAccountScreen() {
   const router = useRouter();
 
-  const [currentUsername, setCurrentUsername] = useState('');
-  const [newUsername, setNewUsername] = useState('');
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const currentUsername = useNativeState('');
+  const newUsername = useNativeState('');
+  const currentPassword = useNativeState('');
+  const newPassword = useNativeState('');
+  const confirmPassword = useNativeState('');
 
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
@@ -49,38 +40,39 @@ export default function UpdateAccountScreen() {
     (async () => {
       const profile = await loadProfile<Record<string, unknown>>();
       if (!cancelled && profile) {
-        setCurrentUsername(String(profile.username ?? ''));
+        currentUsername.set(String(profile.username ?? ''));
       }
     })();
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const validate = (): string | null => {
-    const wantsUsername = newUsername.trim() !== '';
-    const wantsPassword = newPassword.trim() !== '';
+    const wantsUsername = newUsername.get().trim() !== '';
+    const wantsPassword = newPassword.get().trim() !== '';
 
-    if (!currentPassword.trim()) return 'Please enter your current password';
+    if (!currentPassword.get().trim()) return 'Please enter your current password';
 
     if (!wantsUsername && !wantsPassword) {
       return 'Enter a new username or a new password to update';
     }
 
     if (wantsPassword) {
-      if (newPassword.length < 5) return 'New password must be at least 5 characters';
-      if (newPassword.length > 128) return 'New password is too long';
-      if (newPassword !== confirmPassword) return 'New passwords do not match';
-      if (newPassword === currentPassword) {
+      const np = newPassword.get();
+      if (np.length < 5) return 'New password must be at least 5 characters';
+      if (np.length > 128) return 'New password is too long';
+      if (np !== confirmPassword.get()) return 'New passwords do not match';
+      if (np === currentPassword.get()) {
         return 'New password must be different from current password';
       }
     }
 
     if (wantsUsername) {
-      if (newUsername.trim().length < 3) {
-        return 'New username must be at least 3 characters';
-      }
-      if (newUsername.trim() === currentUsername) {
+      const nu = newUsername.get().trim();
+      if (nu.length < 3) return 'New username must be at least 3 characters';
+      if (nu === currentUsername.get()) {
         return 'New username must be different from current username';
       }
     }
@@ -102,14 +94,17 @@ export default function UpdateAccountScreen() {
       return;
     }
 
+    const cp = currentPassword.get();
+    const np = newPassword.get();
+    const nu = newUsername.get().trim();
     const payload: {
       currentPassword: string;
       newPassword?: string;
       newUsername?: string;
-    } = { currentPassword };
+    } = { currentPassword: cp };
 
-    if (newPassword.trim()) payload.newPassword = newPassword;
-    if (newUsername.trim()) payload.newUsername = newUsername.trim();
+    if (np.trim()) payload.newPassword = np;
+    if (nu) payload.newUsername = nu;
 
     const usernameChanged = !!payload.newUsername;
     const passwordChanged = !!payload.newPassword;
@@ -118,7 +113,6 @@ export default function UpdateAccountScreen() {
     try {
       await updateTeacherAccount(token, payload);
 
-      // If username changed, update the cached profile so the drawer shows it.
       if (usernameChanged) {
         const profile = await loadProfile<Record<string, unknown>>();
         if (profile) {
@@ -171,90 +165,56 @@ export default function UpdateAccountScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { backgroundColor: Colors.backgroundElement }]}>
-          <View style={styles.heroIcon}>
-            <KeyRound size={28} color="#ffffff" />
-          </View>
           <Text style={[styles.heroTitle, { color: Colors.text }]}>Update Account</Text>
           <Text style={[styles.heroSubtitle, { color: Colors.textSecondary }]}>
             Change your username or password. You'll need your current password to confirm.
           </Text>
         </View>
 
-        <View style={[styles.form, { backgroundColor: Colors.backgroundElement }]}>
-          <View style={styles.field}>
-            <Text style={[styles.fieldLabel, { color: Colors.textSecondary }]}>
-              Current username
-            </Text>
-            <View
-              style={[
-                styles.inputWrap,
-                styles.inputWrapReadonly,
-                { backgroundColor: Colors.background, borderColor: Colors.background },
-              ]}>
-              <User size={18} color={Colors.textSecondary} />
-              <TextInput
-                style={[styles.input, { color: Colors.textSecondary }]}
-                value={currentUsername}
-                editable={false}
-                selectTextOnFocus={false}
-              />
-            </View>
-          </View>
+        <Host colorScheme="light" style={styles.formHost}>
+          <OutlinedTextField
+            value={currentUsername}
+            readOnly
+            keyboardOptions={{ capitalization: 'none' }}>
+            <TextField.Label>
+              <Text style={styles.label}>Current username</Text>
+            </TextField.Label>
+          </OutlinedTextField>
 
-          <View style={styles.field}>
-            <Text style={[styles.fieldLabel, { color: Colors.textSecondary }]}>
-              New username (optional)
-            </Text>
-            <View
-              style={[
-                styles.inputWrap,
-                { backgroundColor: Colors.background, borderColor: Colors.background },
-              ]}>
-              <User size={18} color={BrandColor} />
-              <TextInput
-                style={[styles.input, { color: Colors.text }]}
-                placeholder="New username"
-                placeholderTextColor={Colors.textSecondary}
-                autoCapitalize="none"
-                autoCorrect={false}
-                value={newUsername}
-                onChangeText={setNewUsername}
-              />
-            </View>
-            <Text style={[styles.hint, { color: Colors.textSecondary }]}>
-              At least 3 characters. Leave empty to keep your current username.
-            </Text>
-          </View>
+          <OutlinedTextField
+            value={newUsername}
+            keyboardOptions={{ capitalization: 'none', autoCorrectEnabled: false }}>
+            <TextField.Label>
+              <Text style={styles.label}>New username (optional)</Text>
+            </TextField.Label>
+            <TextField.SupportingText>
+              <Text style={styles.hint}>
+                At least 3 characters. Leave empty to keep your current username.
+              </Text>
+            </TextField.SupportingText>
+          </OutlinedTextField>
 
           <PasswordField
             label="Current password"
             value={currentPassword}
-            onChangeText={setCurrentPassword}
             showValue={showCurrent}
             onToggleShow={() => setShowCurrent((s) => !s)}
-            colors={Colors}
-            autoComplete="current-password"
           />
 
           <PasswordField
             label="New password (optional)"
             value={newPassword}
-            onChangeText={setNewPassword}
             showValue={showNew}
             onToggleShow={() => setShowNew((s) => !s)}
-            colors={Colors}
-            autoComplete="new-password"
             hint="At least 5 characters. Leave empty to keep your current password."
           />
 
-          {newPassword.trim() ? (
+          {newPassword.get().trim() ? (
             <PasswordField
               label="Confirm new password"
               value={confirmPassword}
-              onChangeText={setConfirmPassword}
               showValue={showConfirm}
               onToggleShow={() => setShowConfirm((s) => !s)}
-              colors={Colors}
             />
           ) : null}
 
@@ -264,24 +224,16 @@ export default function UpdateAccountScreen() {
             </View>
           ) : null}
 
-          <Pressable
-            onPress={handleSubmit}
-            disabled={loading}
-            style={({ pressed }) => [
-              styles.submitButton,
-              pressed && styles.pressed,
-              loading && styles.disabled,
-            ]}>
-            {loading ? (
-              <ActivityIndicator color="#ffffff" />
-            ) : (
-              <>
-                <Lock size={18} color="#ffffff" />
-                <Text style={styles.submitButtonText}>Save Changes</Text>
-              </>
-            )}
-          </Pressable>
-        </View>
+          <Button
+            onClick={handleSubmit}
+            enabled={!loading}
+            colors={{ containerColor: BrandColor, contentColor: '#ffffff' }}
+            contentPadding={{ start: 16, end: 16, top: 14, bottom: 14 }}>
+            <Text style={styles.buttonText}>
+              {loading ? 'Saving…' : 'Save Changes'}
+            </Text>
+          </Button>
+        </Host>
 
         <Text style={[styles.helper, { color: Colors.textSecondary }]}>
           Tip: changing your password will sign you out so you can log back in with the new one. Your username updates right away.
@@ -293,67 +245,45 @@ export default function UpdateAccountScreen() {
 
 type PasswordFieldProps = {
   label: string;
-  value: string;
-  onChangeText: (text: string) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: any;
   showValue: boolean;
   onToggleShow: () => void;
-  colors: ThemeColors;
-  autoComplete?: 'current-password' | 'new-password';
   hint?: string;
 };
 
-function PasswordField({
-  label,
-  value,
-  onChangeText,
-  showValue,
-  onToggleShow,
-  colors,
-  autoComplete,
-  hint,
-}: PasswordFieldProps) {
+function PasswordField({ label, value, showValue, onToggleShow, hint }: PasswordFieldProps) {
   return (
-    <View style={styles.field}>
-      <Text style={[styles.fieldLabel, { color: Colors.textSecondary }]}>{label}</Text>
-      <View
-        style={[
-          styles.inputWrap,
-          { backgroundColor: Colors.background, borderColor: Colors.background },
-        ]}>
-        <Lock size={18} color={BrandColor} />
-        <TextInput
-          style={[styles.input, { color: Colors.text }]}
-          placeholder="•••••"
-          placeholderTextColor={Colors.textSecondary}
-          secureTextEntry={!showValue}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete={autoComplete}
-          value={value}
-          onChangeText={onChangeText}
-        />
-        <Pressable onPress={onToggleShow} hitSlop={8} style={styles.eyeButton}>
-          {showValue ? (
-            <EyeOff size={18} color={Colors.textSecondary} />
-          ) : (
-            <Eye size={18} color={Colors.textSecondary} />
-          )}
-        </Pressable>
-      </View>
-      {hint ? <Text style={[styles.hint, { color: Colors.textSecondary }]}>{hint}</Text> : null}
+    <View>
+      <OutlinedTextField
+        value={value}
+        keyboardOptions={{
+          capitalization: 'none',
+          autoCorrectEnabled: false,
+          keyboardType: showValue ? 'text' : 'password',
+        }}
+        visualTransformation={showValue ? 'none' : 'password'}>
+        <TextField.Label>
+          <Text style={styles.label}>{label}</Text>
+        </TextField.Label>
+        <TextField.TrailingIcon>
+          <Pressable onPress={onToggleShow} hitSlop={8} style={styles.eyeButton}>
+            <Text style={styles.eyeText}>{showValue ? '🙈' : '👁'}</Text>
+          </Pressable>
+        </TextField.TrailingIcon>
+        {hint ? (
+          <TextField.SupportingText>
+            <Text style={styles.hint}>{hint}</Text>
+          </TextField.SupportingText>
+        ) : null}
+      </OutlinedTextField>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scroll: {
-    padding: Spacing.three,
-    paddingBottom: Spacing.five,
-  },
-
+  container: { flex: 1 },
+  scroll: { padding: Spacing.three, paddingBottom: Spacing.five },
   hero: {
     alignItems: 'center',
     gap: Spacing.one,
@@ -361,106 +291,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
   },
-  heroIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: BrandColor,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.one,
-  },
-  heroTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  heroSubtitle: {
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-
-  form: {
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.three,
-    gap: Spacing.two,
-  },
-
-  field: {
-    gap: 6,
-  },
-  fieldLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-  },
-  inputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    borderWidth: 1,
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-  },
-  inputWrapReadonly: {
-    opacity: 0.7,
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    paddingVertical: Spacing.one,
-    letterSpacing: 2,
-  },
-  eyeButton: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  hint: {
-    fontSize: 11,
-    fontWeight: '600',
-    paddingLeft: 4,
-  },
-
+  heroTitle: { fontSize: 20, fontWeight: '700' },
+  heroSubtitle: { fontSize: 13, textAlign: 'center', lineHeight: 19 },
+  formHost: { marginTop: Spacing.three, gap: Spacing.three },
+  label: { fontSize: 14, fontWeight: '600' },
+  hint: { fontSize: 12, color: Colors.textSecondary },
   errorBox: {
     backgroundColor: 'rgba(220, 38, 38, 0.12)',
     borderRadius: Spacing.two,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
   },
-  errorText: {
-    color: '#DC2626',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-
-  submitButton: {
-    flexDirection: 'row',
+  errorText: { color: '#DC2626', fontSize: 13, fontWeight: '600' },
+  buttonText: { color: '#ffffff', fontSize: 15, fontWeight: '700' },
+  eyeButton: {
+    width: 32,
+    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.one,
-    backgroundColor: BrandColor,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two,
-    marginTop: Spacing.one,
   },
-  submitButtonText: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  disabled: {
-    opacity: 0.6,
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.98 }],
-  },
-
+  eyeText: { fontSize: 18 },
   helper: {
     fontSize: 12,
     textAlign: 'center',
